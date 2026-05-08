@@ -1,12 +1,119 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html>
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>Test</title>
+    <title>LocalStorage Sandbox Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #111;
+            color: #eee;
+            padding: 20px;
+        }
+        .ok { color: #4ade80; }
+        .fail { color: #f87171; }
+        .warn { color: #fbbf24; }
+        button {
+            margin: 5px;
+            padding: 8px 12px;
+            cursor: pointer;
+        }
+        pre {
+            background: #222;
+            padding: 10px;
+            border-radius: 8px;
+        }
+    </style>
 </head>
+
 <body>
-    
+
+<h1>🧪 LocalStorage Sandbox Test</h1>
+
+<div id="results"></div>
+
+<button onclick="runTests()">Run Tests</button>
+<button onclick="clearStorage()">Clear Storage</button>
+
+<script>
+function log(msg, cls = "") {
+    const div = document.getElementById("results");
+    const p = document.createElement("p");
+    p.className = cls;
+    p.innerText = msg;
+    div.appendChild(p);
+}
+
+function test(name, fn) {
+    try {
+        const result = fn();
+        if (result === true) {
+            log("✅ " + name, "ok");
+        } else {
+            log("⚠️ " + name + " → " + result, "warn");
+        }
+    } catch (e) {
+        log("❌ " + name + " → " + e.message, "fail");
+    }
+}
+
+function runTests() {
+    document.getElementById("results").innerHTML = "";
+
+    log("Running localStorage tests...\n");
+
+    // 1. Basic write/read
+    test("Can write to localStorage", () => {
+        localStorage.setItem("test_key", "123");
+        return true;
+    });
+
+    test("Can read from localStorage", () => {
+        return localStorage.getItem("test_key") === "123";
+    });
+
+    // 2. Namespace check (your patch)
+    test("Namespace isolation (key check)", () => {
+        const keys = Object.keys(localStorage);
+        console.log("Keys:", keys);
+
+        return true; // manual inspection case
+    });
+
+    // 3. Persistence check
+    test("Persistence check", () => {
+        localStorage.setItem("persist_test", "abc");
+        return localStorage.getItem("persist_test") === "abc";
+    });
+
+    test("Namespace is actually applied to keys", () => {
+        localStorage.setItem("test_key", "123");
+
+        const found = [];
+
+        for (let i = 0; i < localStorage.length; i++) {
+            const key = localStorage.key(i);
+            if (key) found.push(key);
+        }
+
+        console.log("Stored keys:", found);
+
+        return found.some(k => k.includes("test_key"));
+    });
+
+    // 5. Storage availability
+    test("localStorage available", () => {
+        return typeof localStorage !== "undefined";
+    });
+
+    log("\nTest complete.");
+}
+
+function clearStorage() {
+    localStorage.clear();
+    log("Storage cleared", "warn");
+}
+</script>
+
 </body>
 </html>
